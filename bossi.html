@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Entrada de Produção Diária</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top left, #0a0a0a, #1a1a1a);
+      color: #e0e0e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #0f0f0f;
+      border: 2px solid #00c853;
+      border-radius: 14px;
+      padding: 32px 36px;
+      width: 420px;
+      box-shadow: 0 0 30px #00c85333;
+    }
+    h2 {
+      color: #00e676;
+      text-transform: uppercase;
+      text-align: center;
+      margin: 0 0 18px;
+    }
+    label { display:block; margin:10px 0 6px; color:#cfcfcf; font-size:14px; }
+    input, select {
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #222;
+      background:#141414;
+      color:#fff;
+      box-shadow: inset 0 0 6px #00c85311;
+    }
+    input:focus, select:focus { outline:none; box-shadow:0 0 10px #00e67666; border-color:#00e676; }
+    .btn {
+      margin-top:18px;
+      width:100%;
+      padding:12px;
+      border-radius:8px;
+      border:0;
+      background:linear-gradient(90deg,#00c853,#00bfa5);
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Entrada de Produção Diária</h2>
+    <form id="formProducao" onsubmit="enviarProducao(event)">
+      <label for="data">Data:</label>
+      <input type="date" id="data" name="data">
+
+      <label for="produto">Produto:</label>
+      <select id="produto" name="produto">
+        <option value="">Selecione...</option>
+        <option value="AGNOLOTTI">AGNOLOTTI</option>
+        <option value="CANELONE">CANELONE</option>
+        <option value="CAPELETTI">CAPELETTI</option>
+        <option value="CONCHIGLIONE C/ RECHEIO">CONCHIGLIONE C/ RECHEIO</option>
+        <option value="D'AMORE">D'AMORE</option>
+        <option value="FARFALLI">FARFALLI</option>
+        <option value="FETTUCCINE">FETTUCCINE</option>
+        <option value="FAGOTTINI">FAGOTTINI</option>
+        <option value="LASANHA C/ MOLHO">LASANHA C/ MOLHO</option>
+        <option value="LASANHA S/ MOLHO">LASANHA S/ MOLHO</option>
+        <option value="MANICARETTI">MANICARETTI</option>
+        <option value="MASSA DE LASANHA">MASSA DE LASANHA</option>
+        <option value="MASSA DE PANQUECA">MASSA DE PANQUECA</option>
+        <option value="MASSA DE RONDELLE VERDE">MASSA DE RONDELLE VERDE</option>
+        <option value="MEZZALUNA">MEZZALUNA</option>
+        <option value="NHOQUE RECHEADO">NHOQUE RECHEADO</option>
+        <option value="NHOQUE SIMPLES">NHOQUE SIMPLES</option>
+        <option value="PANQUECA">PANQUECA</option>
+        <option value="PANQUECA INTEGRAL">PANQUECA INTEGRAL</option>
+        <option value="PAPPARDELLE">PAPPARDELLE</option>
+        <option value="PENNE">PENNE</option>
+        <option value="RAVIOLE">RAVIOLE</option>
+        <option value="RAVIOLONE">RAVIOLONE</option>
+        <option value="RONDELLE">RONDELLE</option>
+        <option value="SOFIOLE">SOFIOLE</option>
+        <option value="SPAGUETTI">SPAGUETTI</option>
+        <option value="MOLHO">MOLHO</option>
+        <option value="MACARRAO PROTEICO">MACARRAO PROTEICO</option>
+        <option value="TORTELLI">TORTELLI</option>
+        <option value="TORTELONE">TORTELONE</option>
+      </select>
+
+      <label for="quantidade">Quantidade:</label>
+      <input type="number" id="quantidade" name="quantidade" placeholder="Ex: 3" min="0" step="any">
+
+      <label for="multiplicador">Multiplicador:</label>
+      <!-- deixei editável (pra você poder ajustar manualmente se quiser) -->
+      <input type="number" id="multiplicador" name="multiplicador" placeholder="Multiplicador" step="any" min="0">
+
+      <label for="total">Total em Kg:</label>
+      <input type="text" id="total" name="total" placeholder="" readonly>
+
+      <button class="btn" type="submit">Lançar Produção</button>
+    </form>
+  </div>
+
+  <script>
+    // === Tabela de pesos (verifique/complete com base na sua planilha) ===
+    const pesos = {
+      "AGNOLOTTI": 1,
+      "CANELONE": 1,
+      "CAPELETTI": 11.5,
+      "CONCHIGLIONE C/ RECHEIO": 1,
+      "D'AMORE": 1,
+      "FARFALLI": 1,
+      "FETTUCCINE": 50,
+      "FAGOTTINI": 3,
+      "LASANHA C/ MOLHO": 3,
+      "LASANHA S/ MOLHO": 3,
+      "MANICARETTI": 1,
+      "MASSA DE LASANHA": 1,
+      "MASSA DE PANQUECA": 1,
+      "MASSA DE RONDELLE VERDE": 1,
+      "MEZZALUNA": 3,
+      "NHOQUE RECHEADO": 25,
+      "NHOQUE SIMPLES": 22,
+      "PANQUECA": 1,
+      "PANQUECA INTEGRAL": 1,
+      "PAPPARDELLE": 1,
+      "PENNE": 1,
+      "RAVIOLE": 3,
+      "RAVIOLONE": 3,
+      "RONDELLE": 1,
+      "SOFIOLE": 1,
+      "SPAGUETTI": 1,
+      "MOLHO": 1,
+      "MACARRAO PROTEICO": 1,
+      "TORTELLI": 1,
+      "TORTELONE": 1
+    };
+
+    // Elementos
+    const produto = document.getElementById('produto');
+    const quantidade = document.getElementById('quantidade');
+    const multiplicador = document.getElementById('multiplicador');
+    const total = document.getElementById('total');
+
+    // Atualiza multiplicador quando produto muda (cover 'change' e 'input')
+    produto.addEventListener('change', preencherMultiplicador);
+    produto.addEventListener('input', preencherMultiplicador);
+
+    // Recalcula quando mudar quantidade ou multiplicador (editável)
+    quantidade.addEventListener('input', calcularTotal);
+    multiplicador.addEventListener('input', calcularTotal);
+
+    function preencherMultiplicador() {
+      const chave = (produto.value || '').trim();
+      if (!chave) {
+        multiplicador.value = '';
+        calcularTotal();
+        return;
+      }
+      const valor = pesos[chave];
+      // se existir peso, preenche; senão limpa (para você digitar manual)
+      multiplicador.value = (typeof valor === 'number') ? valor : '';
+      calcularTotal();
+    }
+
+    function calcularTotal() {
+      const qtd = parseFloat(quantidade.value);
+      const mult = parseFloat(multiplicador.value);
+      if (!isNaN(qtd) && !isNaN(mult)) {
+        total.value = (qtd * mult).toFixed(2) + ' Kg';
+      } else {
+        total.value = '';
+      }
+    }
+
+    // --- debug helper: se quiser ver erros abra o console (F12) ---
+    // Se ainda não funcionar para você, abra o Console (F12 → Console)
+    // e me copie qualquer erro vermelho aqui para eu te ajudar.
+    // --- debug helper: se quiser ver erros abra o console (F12) ---
+    // Se ainda não funcionar para você, abra o Console (F12 → Console)
+    // e me copie qualquer erro vermelho aqui para eu te ajudar.
+    // === Envio dos dados para o Apps Script ===
+    function enviarProducao(event) {
+      event.preventDefault();
+
+      const data = document.getElementById("data").value;
+      const produto = document.getElementById("produto").value;
+      const quantidade = document.getElementById("quantidade").value;
+      const multiplicador = document.getElementById("multiplicador").value;
+      const total = document.getElementById("total").value;
+
+      if (!data || !produto || !quantidade) {
+        alert("Preencha todos os campos obrigatórios!");
+        return;
+      }
+
+      const url = "https://script.google.com/macros/s/AKfycbwqlSIJgPPu6wd9HfCPw3vD6eNJSajfSMMWS0PaWAAsoFoin_lPEJv7pJdX2Q3JD1bIQw/exec";
+
+      fetch(url, {
+        method: "POST",
+        headers: {
+         "Content-Type": "application/x-www-form-urlencoded",
+  },
+        body: new URLSearchParams({
+        data: data,
+        produto: produto,
+        quantidade: quantidade,
+        multiplicador: multiplicador,
+        total: total
+  })
+})
+.then(response => {
+  if (response.ok || response.type === "opaque") {
+    alert("✅ Produção lançada com sucesso!");
+    form.reset();
+  } else {
+    alert("⚠️ O servidor respondeu, mas com status inesperado: " + response.status);
+  }
+})
+.catch(error => {
+  console.error("Erro:", error);
+  alert("❌ Erro ao enviar produção (ver console).");
+});
+    }
+</script>
+</body>
+</html>
+
+
+ 
